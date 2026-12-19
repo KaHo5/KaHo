@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaHo Dashboard</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0c0c12;color:#f5f5fa}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#11111a;border-right:1px solid #252535;padding:25px 15px;flex-shrink:0}
+.logo{font-size:25px;font-weight:bold;color:#a78bfa;padding:0 12px 30px}
+.logo span{color:white}
+.server{background:#1b1b29;border:1px solid #303044;border-radius:10px;padding:13px;margin-bottom:25px;font-size:14px}
+.server select{width:100%;margin-top:10px}
+.server small{color:#9999ad;display:block;margin-top:6px}
+.nav-title{color:#77778d;font-size:11px;font-weight:bold;margin:22px 12px 10px;letter-spacing:1px}
+.nav button{width:100%;display:block;text-align:left;background:transparent;color:#aaaabd;border:none;padding:12px;margin-bottom:4px;border-radius:8px;cursor:pointer;font-size:14px}
+.nav button:hover,.nav button.active{background:#29213e;color:#c4a7ff}
+.main{flex:1;min-width:0}
+.topbar{min-height:75px;border-bottom:1px solid #252535;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 30px}
+.topbar h2{font-size:19px}
+.profile-area{display:flex;align-items:center;gap:10px}
+.profile{background:#1b1b29;padding:10px 15px;border-radius:8px;color:#aaaabd;font-size:13px}
+.profile img{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:7px}
+.login-button,.logout-button{background:#7650cf;color:white;border:0;border-radius:7px;padding:10px 14px;font-weight:bold;text-decoration:none;font-size:13px;cursor:pointer}
+.logout-button{background:#29213e}
+.content{padding:30px;max-width:1200px}
+.page{display:none}
+.page.active{display:block}
+.heading{margin-bottom:25px}
+.heading h1{font-size:26px;margin-bottom:8px}
+.heading p{color:#9292a7;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:25px}
+.card,.panel{background:#151520;border:1px solid #29293a;border-radius:12px;padding:20px}
+.card small{color:#9292a7}
+.card h2{font-size:26px;margin-top:12px}
+.card p{color:#9292a7;font-size:12px;margin-top:7px}
+.panel{margin-bottom:20px}
+.panel h3{margin-bottom:18px;font-size:16px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 0;border-bottom:1px solid #29293a}
+.setting:last-child{border-bottom:none}
+.setting strong{font-size:14px}
+.setting p{color:#9292a7;font-size:12px;margin-top:5px}
+select,input[type="number"],input[type="text"],textarea{background:#20202e;color:white;border:1px solid #39394d;border-radius:7px;padding:10px;outline:none;max-width:260px}
+textarea{width:100%;max-width:none;min-height:110px;resize:vertical;line-height:1.5}
+input[type="number"]{width:120px}
+.toggle{width:43px;height:23px;background:#39394d;border-radius:20px;position:relative;border:none;flex-shrink:0;cursor:pointer}
+.toggle::after{content:"";position:absolute;width:17px;height:17px;background:white;border-radius:50%;top:3px;left:3px;transition:.2s}
+.toggle.on{background:#8b5cf6}
+.toggle.on::after{left:23px}
+.badge{background:#163c2d;color:#65e6a6;padding:6px 10px;border-radius:20px;font-size:12px}
+.notice{background:#211d35;border:1px solid #493477;padding:15px;border-radius:9px;color:#c4b5fd;font-size:13px;margin-bottom:20px;line-height:1.6}
+.mobile-menu{display:none;background:transparent;border:none;color:white;font-size:23px;cursor:pointer}
+.status-message{font-size:12px;color:#aaaabd;margin-top:8px;line-height:1.5}
+.action-button{background:#7650cf;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer;margin-top:15px}
+.action-button:disabled{opacity:.5;cursor:not-allowed}
+.role-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.role-option{display:flex;align-items:center;gap:10px;background:#20202e;border:1px solid #39394d;padding:12px;border-radius:8px;font-size:13px;cursor:pointer;min-width:0}
+.role-option input{accent-color:#8b5cf6;width:17px;height:17px;flex-shrink:0}
+.role-option span{overflow-wrap:anywhere}
+.permission-row{border:1px solid #303044;border-radius:10px;background:#1b1b29;margin-bottom:10px;overflow:hidden}
+.permission-row summary{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;list-style:none}
+.permission-row summary::-webkit-details-marker{display:none}
+.permission-row summary:hover{background:#252035}
+.permission-row[open] summary{background:#252035;border-bottom:1px solid #39394d}
+.permission-info{flex:1;min-width:0}
+.permission-info strong{font-size:15px;color:#f5f5fa}
+.permission-info p{font-size:12px;color:#9292a7;margin-top:5px}
+.selected-count{background:#302444;color:#c4a7ff;border-radius:20px;padding:5px 10px;font-size:11px;white-space:nowrap}
+.chevron{color:#a78bfa;font-size:15px;transition:transform .2s}
+.permission-row[open] .chevron{transform:rotate(180deg)}
+.picker-body{padding:14px}
+.picker-body .role-list{margin-top:0;max-height:280px;overflow-y:auto}
+.role-option:has(input:checked){background:#302444;border-color:#8b5cf6}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-field{background:#1b1b29;border:1px solid #303044;border-radius:9px;padding:14px}
+.form-field label{display:block;font-size:13px;margin-bottom:8px}
+.form-field small{display:block;color:#9292a7;font-size:11px;margin-top:6px;line-height:1.4}
+.form-field input{width:100%;max-width:none}
+.channel-option{display:flex;align-items:center;gap:10px;background:#20202e;border:1px solid #39394d;padding:12px;border-radius:8px;font-size:13px;cursor:pointer}
+.channel-option input{accent-color:#8b5cf6;width:17px;height:17px}
+.channel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.welcome-form{margin-top:15px}
+.welcome-form label{display:block;font-size:13px;margin-bottom:8px}
+.welcome-form select{width:100%;max-width:none}
+.welcome-form .form-field{margin-bottom:14px}
+.welcome-help{font-size:11px;color:#9292a7;line-height:1.6;margin-top:8px}
+.welcome-preview{background:#20202e;border:1px solid #39394d;border-radius:8px;padding:13px;margin-top:12px;font-size:12px;color:#c4b5fd;line-height:1.6;overflow-wrap:anywhere}
+.overview-activity{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;align-items:flex-start;gap:14px;padding:15px 0;border-bottom:1px solid #29293a}
+.activity-item:last-child{border-bottom:none}
+.activity-icon{width:36px;height:36px;border-radius:9px;background:#302444;color:#c4a7ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:bold}
+.activity-details{flex:1;min-width:0}
+.activity-details strong{font-size:13px;display:block;overflow-wrap:anywhere}
+.activity-details p{font-size:12px;color:#9292a7;margin-top:5px;overflow-wrap:anywhere}
+.activity-details small{font-size:11px;color:#77778d;display:block;margin-top:6px}
+.activity-case{font-size:11px;color:#c4a7ff;white-space:nowrap}
+.overview-empty{text-align:center;padding:28px 12px;color:#9292a7;font-size:13px}
+.overview-refresh{float:right;background:#29213e;color:#c4a7ff;border:1px solid #493477;border-radius:7px;padding:7px 11px;cursor:pointer;font-size:11px;font-weight:bold}
+.overview-refresh:hover{background:#382b53}
+.logs-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.logs-toolbar input{flex:1;min-width:180px;max-width:none}
+.logs-toolbar select{width:180px;max-width:none}
+.logs-toolbar button,.secondary-button{background:#29213e;color:#c4a7ff;border:1px solid #493477;border-radius:8px;padding:10px 15px;cursor:pointer;font-weight:bold}
+.logs-toolbar button:hover,.secondary-button:hover{background:#382b53}
+.logs-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;color:#9292a7;font-size:12px}
+.logs-table-wrap{width:100%;overflow-x:auto}
+.logs-table{width:100%;border-collapse:collapse;min-width:720px}
+.logs-table th{text-align:left;color:#9292a7;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:13px 12px;border-bottom:1px solid #303044}
+.logs-table td{padding:14px 12px;border-bottom:1px solid #29293a;font-size:12px;vertical-align:middle}
+.logs-table tr:last-child td{border-bottom:none}
+.logs-table tbody tr{cursor:pointer;transition:background .15s}
+.logs-table tbody tr:hover{background:#211d35}
+.case-number{color:#c4a7ff;font-weight:bold}
+.log-action{display:inline-block;background:#302444;color:#c4a7ff;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold}
+.log-member strong,.log-moderator strong{display:block;color:#f5f5fa;font-size:12px}
+.log-member small,.log-moderator small{display:block;color:#9292a7;font-size:10px;margin-top:4px}
+.log-reason{color:#aaaabd;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logs-empty{text-align:center;padding:35px 15px;color:#9292a7;font-size:13px}
+.logs-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.logs-pagination span{color:#9292a7;font-size:12px}
+.pagination-buttons{display:flex;gap:8px}
+.pagination-buttons button{background:#20202e;color:white;border:1px solid #39394d;border-radius:7px;padding:9px 13px;cursor:pointer}
+.pagination-buttons button:disabled{opacity:.35;cursor:not-allowed}
+.logs-loading{padding:30px;text-align:center;color:#aaaabd;font-size:13px}
+.case-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;align-items:center;justify-content:center;padding:18px}
+.case-modal.open{display:flex}
+.case-modal-content{width:100%;max-width:650px;max-height:90vh;overflow-y:auto;background:#151520;border:1px solid #39394d;border-radius:14px;padding:22px}
+.case-modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.case-modal-header h2{font-size:20px}
+.modal-close{background:#29213e;color:#c4a7ff;border:0;border-radius:7px;width:34px;height:34px;font-size:20px;cursor:pointer}
+.case-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.case-detail-item{background:#1b1b29;border:1px solid #303044;border-radius:9px;padding:13px;min-width:0}
+.case-detail-item small{display:block;color:#9292a7;font-size:10px;text-transform:uppercase;margin-bottom:7px}
+.case-detail-item strong{font-size:13px;overflow-wrap:anywhere}
+.case-detail-reason{margin-top:14px;background:#1b1b29;border:1px solid #303044;border-radius:9px;padding:14px}
+.case-detail-reason small{display:block;color:#9292a7;font-size:10px;text-transform:uppercase;margin-bottom:8px}
+.case-detail-reason p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.reason-history{margin-top:20px}
+.reason-history h3{font-size:15px;margin-bottom:12px}
+.history-item{border-left:2px solid #8b5cf6;padding:4px 0 13px 14px;margin-left:5px}
+.history-item strong{font-size:12px}
+.history-item p{font-size:12px;color:#c4b5fd;margin-top:5px;overflow-wrap:anywhere}
+.history-item small{display:block;color:#9292a7;font-size:10px;margin-top:5px}
+.modal-status{color:#9292a7;font-size:12px;margin-top:12px}
+
+@media(max-width:800px){
+.sidebar{display:none;position:fixed;z-index:10;top:0;bottom:0;left:0;overflow-y:auto}
+.sidebar.open{display:block}
+.mobile-menu{display:block}
+.topbar{padding:12px 15px;flex-wrap:wrap}
+.content{padding:20px 15px}
+.cards{grid-template-columns:1fr}
+.setting{align-items:flex-start;flex-direction:column}
+.role-list,.channel-list,.form-grid{grid-template-columns:1fr}
+.permission-row summary{padding:13px;gap:8px}
+.logs-toolbar{flex-direction:column}
+.logs-toolbar input,.logs-toolbar select{width:100%;max-width:none}
+.case-detail-grid{grid-template-columns:1fr}
+.case-modal-content{padding:16px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+<div class="logo">KaHo<span>.</span></div>
+
+<div class="server">
+<strong>Selected Server</strong>
+<select id="serverSelect" onchange="selectServer()">
+<option value="">Loading servers...</option>
+</select>
+<div class="status-message" id="serverStatus">Checking connection...</div>
+</div>
+
+<div class="nav">
+<div class="nav-title">GENERAL</div>
+<button class="active" onclick="showPage('overview',this)">◈ Overview</button>
+<div class="nav-title">MANAGEMENT</div>
+<button onclick="showPage('moderation',this)">⚒ Moderation</button>
+<button onclick="showPage('automod',this)">🛡 AutoMod</button>
+<button onclick="showPage('permissions',this)">♙ Permissions</button>
+<button onclick="showPage('exemptions',this)">◇ Exemptions</button>
+<div class="nav-title">SERVER</div>
+<button onclick="showPage('logs',this)">▤ Mod Logs</button>
+<button onclick="showPage('welcome',this)">✉ Welcome & Leave</button>
+<button onclick="showPage('settings',this)">⚙ Settings</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<button class="mobile-menu" onclick="toggleMenu()">☰</button>
+<h2 id="pageTitle">Overview</h2>
+<div class="profile-area">
+<div class="profile" id="profile">Checking login...</div>
+<a class="login-button" id="loginButton" href="/auth/discord" style="display:none">Login</a>
+<button class="logout-button" id="logoutButton" onclick="logout()" style="display:none">Logout</button>
+</div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="overview">
+<div class="heading"><h1>Welcome to KaHo 👋</h1><p>Manage your Discord server from one place.</p></div>
+<div class="notice" id="connectionNotice">Connecting to Discord...</div>
+<div class="cards">
+<div class="card"><small>Bot Status</small><h2>Connected</h2><p>Dashboard backend is responding.</p></div>
+<div class="card"><small>Moderation Cases</small><h2 id="overviewTotalCases">—</h2><p id="overviewCasesText">Select a server to load case statistics.</p></div>
+<div class="card"><small>AutoMod</small><h2 id="overviewAutoMod">—</h2><p id="overviewAutoModText">Select a server to load protection status.</p></div>
+</div>
+<div class="panel">
+<h3>Recent Activity <button class="overview-refresh" onclick="loadOverview()">↻ Refresh</button></h3>
+<div id="overviewRecentActivity" class="overview-activity"><div class="overview-empty">Select a server to load recent activity.</div></div>
+<p class="status-message" id="overviewStatus"></p>
+</div>
+<div class="panel">
+<h3>Dashboard Information</h3>
+<div class="setting"><div><strong>KaHo Dashboard</strong><p>Your server management control center.</p></div><span class="badge">Connected</span></div>
+<div class="setting"><div><strong>Discord Integration</strong><p>Discord account and server connection.</p></div><span class="badge" id="loginStatus">Checking</span></div>
+</div>
+</section>
+
+<section class="page" id="moderation">
+<div class="heading"><h1>Moderation</h1><p>Configure your server's moderation features.</p></div>
+<div class="panel">
+<h3>Moderation Commands</h3>
+<div class="setting"><div><strong>Ban</strong><p>Remove members from the server.</p></div><span class="badge">Available</span></div>
+<div class="setting"><div><strong>Kick</strong><p>Kick members from the server.</p></div><span class="badge">Available</span></div>
+<div class="setting"><div><strong>Mute</strong><p>Timeout members.</p></div><span class="badge">Available</span></div>
+<div class="setting"><div><strong>Unmute</strong><p>Remove member timeouts.</p></div><span class="badge">Available</span></div>
+<div class="setting"><div><strong>Clear</strong><p>Delete messages.</p></div><span class="badge">Available</span></div>
+<div class="setting"><div><strong>Lock / Unlock</strong><p>Control channel access.</p></div><span class="badge">Available</span></div>
+</div>
+</section>
+
+<section class="page" id="automod">
+<div class="heading"><h1>AutoMod</h1><p>Manage automatic server protection.</p></div>
+<div class="notice">Changes here are saved to your server's database and used by the bot.</div>
+<div class="panel">
+<h3>Protection Settings</h3>
+<div class="setting"><div><strong>AutoMod</strong><p>Enable or disable all automatic protection.</p></div><button class="toggle on" data-automod="enabled" aria-label="Toggle AutoMod"></button></div>
+<div class="setting"><div><strong>Anti-Spam</strong><p>Detect repeated messages.</p></div><button class="toggle on" data-automod="antiSpam" aria-label="Toggle Anti-Spam"></button></div>
+<div class="setting"><div><strong>Anti-Flood</strong><p>Detect excessive messages in a short time.</p></div><button class="toggle on" data-automod="antiFlood" aria-label="Toggle Anti-Flood"></button></div>
+<div class="setting"><div><strong>Anti-Link</strong><p>Remove unauthorized links.</p></div><button class="toggle" data-automod="antiLink" aria-label="Toggle Anti-Link"></button></div>
+<div class="setting"><div><strong>Anti-Invite</strong><p>Remove Discord server invites.</p></div><button class="toggle on" data-automod="antiInvite" aria-label="Toggle Anti-Invite"></button></div>
+<div class="setting"><div><strong>Anti-Caps</strong><p>Detect excessive capital letters.</p></div><button class="toggle on" data-automod="antiCaps" aria-label="Toggle Anti-Caps"></button></div>
+<div class="setting"><div><strong>Anti-Raid</strong><p>Detect unusual member join activity.</p></div><button class="toggle on" data-automod="antiRaid" aria-label="Toggle Anti-Raid"></button></div>
+<button class="action-button" id="saveAutoModButton" onclick="saveAutoMod()">Save Protection Settings</button>
+<p class="status-message" id="autoModStatus"></p>
+</div>
+<div class="panel">
+<h3>Protection Limits</h3>
+<p style="color:#9292a7;font-size:12px;margin-bottom:16px">Adjust how sensitive each protection should be.</p>
+<div class="form-grid">
+<div class="form-field"><label for="spamLimit">Anti-Spam message limit</label><input type="number" id="spamLimit" min="2" max="50"><small>Messages allowed before spam detection.</small></div>
+<div class="form-field"><label for="spamWindow">Anti-Spam time window (ms)</label><input type="number" id="spamWindow" min="1000" max="60000"><small>Time window used for spam detection.</small></div>
+<div class="form-field"><label for="floodLimit">Anti-Flood message limit</label><input type="number" id="floodLimit" min="2" max="50"><small>Messages allowed before flood detection.</small></div>
+<div class="form-field"><label for="floodWindow">Anti-Flood time window (ms)</label><input type="number" id="floodWindow" min="1000" max="60000"><small>Time window used for flood detection.</small></div>
+<div class="form-field"><label for="capsPercentage">Capital letter percentage</label><input type="number" id="capsPercentage" min="1" max="100"><small>Percentage of uppercase letters that triggers detection.</small></div>
+<div class="form-field"><label for="capsMinimumLength">Minimum message length for caps</label><input type="number" id="capsMinimumLength" min="1" max="100"><small>Short messages below this length are ignored.</small></div>
+<div class="form-field"><label for="repeatLimit">Repeated message limit</label><input type="number" id="repeatLimit" min="2" max="20"><small>Repeated messages allowed before action.</small></div>
+<div class="form-field"><label for="repeatWindow">Repeat detection window (ms)</label><input type="number" id="repeatWindow" min="10000" max="3600000"><small>Time window for repeated-message detection.</small></div>
+<div class="form-field"><label for="timeoutMinutes">Timeout duration (minutes)</label><input type="number" id="timeoutMinutes" min="1" max="40320"><small>Timeout duration for repeated violations.</small></div>
+<div class="form-field"><label for="raidJoinLimit">Raid join limit</label><input type="number" id="raidJoinLimit" min="2" max="100"><small>Joins allowed before a raid alert is triggered.</small></div>
+<div class="form-field"><label for="raidWindow">Raid detection window (ms)</label><input type="number" id="raidWindow" min="1000" max="120000"><small>Time window used to detect unusual joins.</small></div>
+</div>
+<button class="action-button" onclick="saveAutoMod()">Save Protection Settings</button>
+<p class="status-message" id="autoModLimitsStatus"></p>
+</div>
+</section>
+
+<section class="page" id="permissions">
+<div class="heading"><h1>Permissions</h1><p>Choose which roles can use each bot command.</p></div>
+<div class="notice">Tap a command to open its role picker. Select multiple roles, then press Save Permissions when you're finished.</div>
+<div class="panel">
+<h3>Command Permissions</h3>
+<div id="permissionRoles"><p class="status-message">Select a server to load its roles.</p></div>
+<button class="action-button" id="savePermissionsButton" onclick="savePermissions()" disabled>Save Permissions</button>
+<p class="status-message" id="permissionStatus"></p>
+</div>
+</section>
+
+<section class="page" id="exemptions">
+<div class="heading"><h1>Exemptions</h1><p>Choose who and what AutoMod should ignore.</p></div>
+<div class="notice">Members with an exempt role and messages in exempt channels will be ignored by AutoMod protections.</div>
+<div class="panel">
+<h3>Role Exemptions</h3>
+<p style="color:#9292a7;font-size:12px;margin-bottom:15px">Choose roles that should bypass AutoMod protections.</p>
+<div id="exemptionRoles"><p class="status-message">Select a server to load its roles.</p></div>
+</div>
+<div class="panel">
+<h3>Channel Exemptions</h3>
+<p style="color:#9292a7;font-size:12px">Choose channels where AutoMod should ignore messages.</p>
+<div id="exemptionChannels"><p class="status-message">Select a server to load its channels.</p></div>
+<button class="action-button" id="saveExemptionsButton" onclick="saveExemptions()" disabled>Save Exemptions</button>
+<p class="status-message" id="exemptionStatus"></p>
+</div>
+</section>
+
+<section class="page" id="logs">
+<div class="heading"><h1>Moderation Logs</h1><p>Search moderator actions, review cases, and inspect case history.</p></div>
+<div class="panel">
+<h3>Case History</h3>
+<div class="logs-toolbar">
+<input type="text" id="logSearch" placeholder="Search case, member, moderator, or reason..." autocomplete="off">
+<select id="logActionFilter" aria-label="Filter by action">
+<option value="">All actions</option>
+<option value="ban">Ban</option><option value="unban">Unban</option><option value="kick">Kick</option><option value="mute">Mute</option><option value="unmute">Unmute</option><option value="clear">Clear</option><option value="lock">Lock</option><option value="unlock">Unlock</option><option value="slowmode">Slowmode</option><option value="automod">AutoMod</option>
+</select>
+<button type="button" onclick="searchModLogs()">Search</button>
+<button type="button" onclick="refreshModLogs()">↻ Refresh</button>
+</div>
+<div class="logs-summary"><span id="logsTotal">Select a server to view moderation cases.</span><span id="logsPageInfo"></span></div>
+<div id="logsContent"><div class="logs-empty">Select a server to load moderation logs.</div></div>
+<div class="logs-pagination">
+<span id="logsPaginationText"></span>
+<div class="pagination-buttons">
+<button id="logsPrevious" onclick="changeLogsPage(-1)" disabled>← Previous</button>
+<button id="logsNext" onclick="changeLogsPage(1)" disabled>Next →</button>
+</div>
+</div>
+<p class="status-message" id="logsStatus"></p>
+</div>
+</section>
+
+<section class="page" id="welcome">
+<div class="heading"><h1>Welcome & Leave</h1><p>Configure messages for new and departing members.</p></div>
+<div class="notice">
+Customize the messages KaHo sends when members join or leave your Discord server.
+<br>
+Available placeholders: <strong>{user}</strong>, <strong>{username}</strong>, <strong>{server}</strong>, <strong>{memberCount}</strong>.
+</div>
+<div class="panel">
+<h3>Welcome Messages</h3>
+<div class="setting">
+<div><strong>Enable Welcome Messages</strong><p>Send a message when someone joins your server.</p></div>
+<button class="toggle" id="welcomeEnabled" type="button" aria-label="Enable welcome messages"></button>
+</div>
+<div class="welcome-form">
+<div class="form-field">
+<label for="welcomeChannelId">Welcome Channel</label>
+<select id="welcomeChannelId"><option value="">Select a channel</option></select>
+<small>Choose where new member messages should appear.</small>
+</div>
+<div class="form-field">
+<label for="welcomeMessage">Welcome Message</label>
+<textarea id="welcomeMessage" maxlength="2000" placeholder="Welcome {user} to {server}!"></textarea>
+<small>Maximum 2000 characters. Use {user} to mention the new member.</small>
+</div>
+<div class="welcome-preview" id="welcomePreview">Your welcome message preview will appear here.</div>
+</div>
+</div>
+<div class="panel">
+<h3>Leave Messages</h3>
+<div class="setting">
+<div><strong>Enable Leave Messages</strong><p>Send a message when someone leaves your server.</p></div>
+<button class="toggle" id="leaveEnabled" type="button" aria-label="Enable leave messages"></button>
+</div>
+<div class="welcome-form">
+<div class="form-field">
+<label for="leaveChannelId">Leave Channel</label>
+<select id="leaveChannelId"><option value="">Select a channel</option></select>
+<small>Choose where departure messages should appear.</small>
+</div>
+<div class="form-field">
+<label for="leaveMessage">Leave Message</label>
+<textarea id="leaveMessage" maxlength="2000" placeholder="Goodbye {user}! We hope to see you again."></textarea>
+<small>Maximum 2000 characters. Use {username} to show their username.</small>
+</div>
+<div class="welcome-preview" id="leavePreview">Your leave message preview will appear here.</div>
+</div>
+<button class="action-button" id="saveWelcomeButton" onclick="saveWelcomeSettings()">Save Welcome & Leave Settings</button>
+<p class="status-message" id="welcomeStatus"></p>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="heading"><h1>Settings</h1><p>General KaHo configuration.</p></div>
+<div class="panel">
+<h3>Bot Configuration</h3>
+<div class="setting"><div><strong>Bot Name</strong><p>KaHo</p></div></div>
+<div class="setting"><div><strong>Dashboard Version</strong><p>0.6</p></div></div>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+
+<div class="case-modal" id="caseModal" onclick="handleModalBackdrop(event)">
+<div class="case-modal-content">
+<div class="case-modal-header">
+<h2 id="caseModalTitle">Case Details</h2>
+<button class="modal-close" onclick="closeCaseModal()" aria-label="Close">×</button>
+</div>
+<div id="caseModalBody"><p class="logs-loading">Loading case...</p></div>
+</div>
+</div>
+
+<script>
+let currentGuildId='';
+let roleLoadVersion=0;
+let permissionChanges=false;
+let autoModSettings={};
+let exemptionRoleIds=[];
+let exemptionChannelIds=[];
+let logsPage=0;
+const logsLimit=25;
+let logsTotal=0;
+let logsSearchTimer=null;
+let logsRequestVersion=0;
+let overviewRequestVersion=0;
+let welcomeRequestVersion=0;
+let welcomeChannels=[];
+
+const commands=[
+ ['ban','/ban','Who can ban members?'],
+ ['unban','/unban','Who can unban members?'],
+ ['kick','/kick','Who can kick members?'],
+ ['mute','/mute','Who can mute members?'],
+ ['unmute','/unmute','Who can unmute members?'],
+ ['clear','/clear','Who can clear messages?'],
+ ['lock','/lock','Who can lock channels?'],
+ ['unlock','/unlock','Who can unlock channels?'],
+ ['slowmode','/slowmode','Who can manage slowmode?'],
+ ['reason','/reason','Who can change case reasons?'],
+ ['modlogs','/modlogs','Who can view moderator logs?'],
+ ['case','/case','Who can view a moderation case?'],
+ ['cases','/cases','Who can view recent cases?'],
+ ['modstats','/modstats','Who can view moderator statistics?'],
+ ['userinfo','/userinfo','Who can view member information?']
+];
+
+const automodBooleanSettings=['enabled','antiSpam','antiFlood','antiLink','antiInvite','antiCaps','antiRaid'];
+const automodNumberSettings=['spamLimit','spamWindow','floodLimit','floodWindow','capsPercentage','capsMinimumLength','repeatLimit','repeatWindow','timeoutMinutes','raidJoinLimit','raidWindow'];
+
+function showPage(page,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(page).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ document.getElementById('pageTitle').textContent=button.textContent.trim();
+ document.getElementById('sidebar').classList.remove('open');
+ if(page==='logs')loadModLogs();
+ if(page==='overview')loadOverview();
+ if(page==='welcome')loadWelcomeSettings();
+}
+
+function toggleMenu(){
+ document.getElementById('sidebar').classList.toggle('open');
+}
+
+document.querySelectorAll('.toggle:not([data-automod])').forEach(toggle=>{
+ toggle.addEventListener('click',()=>{
+  toggle.classList.toggle('on');
+  if(toggle.id==='welcomeEnabled'||toggle.id==='leaveEnabled'){
+   setWelcomeStatus('Unsaved changes. Press Save Welcome & Leave Settings.');
+  }
+ });
+});
+
+document.querySelectorAll('[data-automod]').forEach(toggle=>{
+ toggle.addEventListener('click',()=>{
+  toggle.classList.toggle('on');
+  setAutoModStatus('Unsaved changes. Press Save Protection Settings.');
+ });
+});
+
+async function apiRequest(url,options={}){
+ const response=await fetch(url,{
+  ...options,
+  headers:{
+   ...(options.headers||{}),
+   ...(options.body?{'Content-Type':'application/json'}:{})
+  }
+ });
+ let data={};
+ try{data=await response.json()}catch(error){data={}}
+ if(!response.ok)throw new Error(data.error||data.message||'Request failed.');
+ return data;
+}
+
+// ======================================
+// OVERVIEW STATISTICS
+// ======================================
+
+function getLogValue(log,...keys){
+ for(const key of keys){
+  if(log[key]!==undefined&&log[key]!==null&&log[key]!=='')return log[key];
+ }
+ return '';
+}
+
+function formatLogDate(value){
+ if(!value)return 'Unknown date';
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return String(value);
+ return date.toLocaleString();
+}
+
+function renderOverviewActivity(logs){
+ const container=document.getElementById('overviewRecentActivity');
+ container.innerHTML='';
+ if(!Array.isArray(logs)||logs.length===0){
+  const empty=document.createElement('div');
+  empty.className='overview-empty';
+  empty.textContent='No moderation activity has been recorded yet.';
+  container.appendChild(empty);
+  return;
+ }
+ logs.forEach(log=>{
+  const item=document.createElement('div');
+  item.className='activity-item';
+  const icon=document.createElement('div');
+  icon.className='activity-icon';
+  icon.textContent='⚒';
+  const details=document.createElement('div');
+  details.className='activity-details';
+  const action=String(getLogValue(log,'action')||'Moderation').toUpperCase();
+  const member=getLogValue(log,'target_tag','targetTag')||'Unknown member';
+  const moderator=getLogValue(log,'moderator_tag','moderatorTag')||'Unknown moderator';
+  const caseId=getLogValue(log,'id','case_id','caseId');
+  const date=getLogValue(log,'created_at','createdAt','timestamp');
+  const title=document.createElement('strong');
+  title.textContent=action+' • '+member;
+  const description=document.createElement('p');
+  description.textContent='Moderator: '+moderator;
+  const timestamp=document.createElement('small');
+  timestamp.textContent=formatLogDate(date);
+  const caseNumber=document.createElement('span');
+  caseNumber.className='activity-case';
+  caseNumber.textContent=caseId?'#'+caseId:'';
+  details.append(title,description,timestamp);
+  item.append(icon,details,caseNumber);
+  if(caseId){
+   item.style.cursor='pointer';
+   item.addEventListener('click',()=>openCaseDetails(caseId));
+  }
+  container.appendChild(item);
+ });
+}
+
+async function loadOverview(){
+ if(!currentGuildId){
+  document.getElementById('overviewTotalCases').textContent='—';
+  document.getElementById('overviewCasesText').textContent='Select a server to load case statistics.';
+  document.getElementById('overviewRecentActivity').innerHTML='<div class="overview-empty">Select a server to load recent activity.</div>';
+  return;
+ }
+ const version=++overviewRequestVersion;
+ const status=document.getElementById('overviewStatus');
+ status.textContent='Loading server statistics...';
+ status.style.color='#aaaabd';
+ try{
+  const data=await apiRequest('/api/guilds/'+encodeURIComponent(currentGuildId)+'/overview');
+  if(version!==overviewRequestVersion)return;
+  document.getElementById('overviewTotalCases').textContent=Number(data.totalCases||0).toLocaleString();
+  document.getElementById('overviewCasesText').textContent='Total moderation cases recorded in this server.';
+  const enabled=Boolean(data.autoModEnabled);
+  document.getElementById('overviewAutoMod').textContent=enabled?'Enabled':'Disabled';
+  document.getElementById('overviewAutoModText').textContent=enabled?'Automatic protection is active.':'Automatic protection is disabled.';
+  renderOverviewActivity(data.recentCases||[]);
+  status.textContent='✓ Overview statistics updated.';
+  status.style.color='#65e6a6';
+ }catch(error){
+  if(version!==overviewRequestVersion)return;
+  status.textContent='Could not load Overview: '+error.message;
+  status.style.color='#ff7777';
+ }
+}
+
+// ======================================
+// DASHBOARD LOGIN AND SERVER LOADING
+// ======================================
+
+async function loadDashboard(){
+ try{
+  const me=await apiRequest('/api/me');
+  if(!me.loggedIn){
+   document.getElementById('profile').textContent='Not logged in';
+   document.getElementById('loginButton').style.display='inline-block';
+   document.getElementById('connectionNotice').textContent='Please log in with Discord.';
+   document.getElementById('serverSelect').innerHTML='<option value="">Login required</option>';
+   return;
+  }
+  const user=me.user;
+  const name=user.global_name||user.username;
+  const profile=document.getElementById('profile');
+  profile.textContent='';
+  if(user.avatar&&user.id){
+   const img=document.createElement('img');
+   img.src='https://cdn.discordapp.com/avatars/'+user.id+'/'+user.avatar+'.png';
+   img.alt='';
+   profile.appendChild(img);
+  }
+  profile.appendChild(document.createTextNode(name));
+  document.getElementById('logoutButton').style.display='inline-block';
+  document.getElementById('loginStatus').textContent='Logged in';
+  document.getElementById('connectionNotice').textContent='Discord login successful. Your manageable servers are available below.';
+  const guildData=await apiRequest('/api/guilds');
+  const select=document.getElementById('serverSelect');
+  select.innerHTML='';
+  if(!guildData.length){
+   select.innerHTML='<option value="">No available servers</option>';
+   document.getElementById('serverStatus').textContent='No manageable servers found.';
+   return;
+  }
+  guildData.forEach(guild=>{
+   const option=document.createElement('option');
+   option.value=guild.id;
+   option.textContent=guild.name+(guild.isOwner?' (Owner)':'');
+   select.appendChild(option);
+  });
+  const saved=localStorage.getItem('kahoSelectedServer');
+  if(saved&&guildData.some(g=>g.id===saved))select.value=saved;
+  await selectServer();
+ }catch(error){
+  document.getElementById('connectionNotice').textContent=error.message;
+  document.getElementById('serverStatus').textContent='Connection error';
+ }
+}
+
+async function selectServer(){
+ const select=document.getElementById('serverSelect');
+ currentGuildId=select.value;
+ permissionChanges=false;
+ logsPage=0;
+ if(!currentGuildId)return;
+ localStorage.setItem('kahoSelectedServer',currentGuildId);
+ document.getElementById('serverStatus').textContent='Loading server settings...';
+ await Promise.all([loadRoles(),loadOverview(),loadWelcomeSettings()]);
+ if(document.getElementById('logs').classList.contains('active'))loadModLogs();
+}
+
+// ======================================
+// ROLE OPTION CREATION
+// ======================================
+
+function createRoleOption(role,command,checked){
+ const label=document.createElement('label');
+ label.className='role-option';
+ const checkbox=document.createElement('input');
+ checkbox.type='checkbox';
+ checkbox.value=role.id;
+ checkbox.checked=checked;
+ if(command)checkbox.dataset.command=command;
+ if(!command)checkbox.dataset.exemptRole=role.id;
+ const name=document.createElement('span');
+ name.textContent=role.name;
+ label.append(checkbox,name);
+ return label;
+}
+
+function updateRoleCount(row){
+ const count=row.querySelectorAll('input[type="checkbox"]:checked').length;
+ row.querySelector('.selected-count').textContent=count+' selected';
+}
+
+function renderPermissionPicker(command,roles,savedRoles){
+ const row=document.createElement('details');
+ row.className='permission-row';
+ const summary=document.createElement('summary');
+ const info=document.createElement('div');
+ info.className='permission-info';
+ const title=document.createElement('strong');
+ title.textContent=command[1];
+ const description=document.createElement('p');
+ description.textContent=command[2];
+ info.append(title,description);
+ const count=document.createElement('span');
+ count.className='selected-count';
+ count.textContent='0 selected';
+ const arrow=document.createElement('span');
+ arrow.className='chevron';
+ arrow.textContent='▼';
+ summary.append(info,count,arrow);
+ const body=document.createElement('div');
+ body.className='picker-body';
+ const list=document.createElement('div');
+ list.className='role-list';
+ roles.forEach(role=>list.appendChild(createRoleOption(role,command[0],savedRoles.includes(role.id))));
+ if(!roles.length)list.textContent='No selectable roles available.';
+ body.appendChild(list);
+ row.append(summary,body);
+ row.addEventListener('toggle',()=>{
+  if(row.open){
+   document.querySelectorAll('.permission-row[open]').forEach(other=>{
+    if(other!==row)other.open=false;
+   });
+  }
+ });
+ row.addEventListener('change',()=>{
+  updateRoleCount(row);
+  permissionChanges=true;
+  const status=document.getElementById('permissionStatus');
+  status.textContent='Unsaved changes';
+  status.style.color='#c4b5fd';
+ });
+ updateRoleCount(row);
+ return row;
+}
+
+// ======================================
+// LOAD ALL SERVER SETTINGS
+// ======================================
+
+async function loadRoles(){
+ const version=++roleLoadVersion;
+ const guildId=currentGuildId;
+ const permissionArea=document.getElementById('permissionRoles');
+ const exemptionArea=document.getElementById('exemptionRoles');
+ const channelArea=document.getElementById('exemptionChannels');
+ const saveButton=document.getElementById('savePermissionsButton');
+ const exemptionButton=document.getElementById('saveExemptionsButton');
+ const permissionStatus=document.getElementById('permissionStatus');
+ saveButton.disabled=true;
+ exemptionButton.disabled=true;
+ permissionStatus.textContent='';
+ permissionArea.innerHTML='<p class="status-message">Loading roles and permissions...</p>';
+ exemptionArea.innerHTML='<p class="status-message">Loading exempt roles...</p>';
+ channelArea.innerHTML='<p class="status-message">Loading channels...</p>';
+ try{
+  const [roles,permissionData,automodData,exemptionsData]=await Promise.all([
+   apiRequest('/api/guilds/'+guildId+'/roles'),
+   apiRequest('/api/guilds/'+guildId+'/permissions'),
+   apiRequest('/api/guilds/'+guildId+'/automod'),
+   apiRequest('/api/guilds/'+guildId+'/automod/exemptions')
+  ]);
+  if(version!==roleLoadVersion)return;
+  const usableRoles=roles.filter(role=>role.name!=='@everyone'&&!role.managed).sort((a,b)=>b.position-a.position);
+  permissionArea.innerHTML='';
+  commands.forEach(command=>{
+   const savedRoles=permissionData.permissions[command[0]]||[];
+   permissionArea.appendChild(renderPermissionPicker(command,usableRoles,savedRoles));
+  });
+  saveButton.disabled=false;
+  permissionChanges=false;
+  permissionStatus.textContent='✓ Saved permissions loaded.';
+  permissionStatus.style.color='#65e6a6';
+  autoModSettings=automodData.settings||{};
+  renderAutoModSettings(autoModSettings);
+  exemptionRoleIds=exemptionsData.exemptRoles||[];
+  exemptionChannelIds=exemptionsData.exemptChannels||[];
+  renderExemptionRoles(usableRoles,exemptionRoleIds);
+  renderExemptionChannels(exemptionsData.channels||[],exemptionChannelIds);
+  exemptionButton.disabled=false;
+  document.getElementById('serverStatus').textContent=usableRoles.length+' roles loaded successfully';
+ }catch(error){
+  if(version!==roleLoadVersion)return;
+  permissionArea.textContent=error.message;
+  exemptionArea.textContent=error.message;
+  channelArea.textContent=error.message;
+  document.getElementById('serverStatus').textContent='Could not load server settings';
+  permissionStatus.textContent=error.message;
+  permissionStatus.style.color='#ff7777';
+  setAutoModStatus('Could not load AutoMod settings: '+error.message,'error');
+ }
+}
+
+// ======================================
+// AUTOMOD SETTINGS
+// ======================================
+
+function renderAutoModSettings(settings){
+ automodBooleanSettings.forEach(key=>{
+  const button=document.querySelector('[data-automod="'+key+'"]');
+  if(button)button.classList.toggle('on',Boolean(settings[key]));
+ });
+ automodNumberSettings.forEach(key=>{
+  const input=document.getElementById(key);
+  if(input&&settings[key]!==undefined)input.value=settings[key];
+ });
+ updateAutoModOverview(settings);
+ setAutoModStatus('✓ AutoMod settings loaded.','success');
+}
+
+function updateAutoModOverview(settings){
+ const enabled=Boolean(settings.enabled);
+ document.getElementById('overviewAutoMod').textContent=enabled?'Enabled':'Disabled';
+ document.getElementById('overviewAutoModText').textContent=enabled?'Automatic protection is active.':'Automatic protection is disabled.';
+}
+
+function setAutoModStatus(message,type='normal'){
+ const status=document.getElementById('autoModStatus');
+ const limitsStatus=document.getElementById('autoModLimitsStatus');
+ status.textContent=message;
+ limitsStatus.textContent=message;
+ const color=type==='error'?'#ff7777':type==='success'?'#65e6a6':'#c4b5fd';
+ status.style.color=color;
+ limitsStatus.style.color=color;
+}
+
+function getAutoModFormSettings(){
+ const settings={};
+ automodBooleanSettings.forEach(key=>{
+  const button=document.querySelector('[data-automod="'+key+'"]');
+  settings[key]=button.classList.contains('on');
+ });
+ automodNumberSettings.forEach(key=>{
+  const input=document.getElementById(key);
+  const value=Number(input.value);
+  if(!Number.isFinite(value)||input.value.trim()==='')throw new Error('Please enter a valid number for '+key+'.');
+  const min=Number(input.min);
+  const max=Number(input.max);
+  if(value<min||value>max)throw new Error(key+' must be between '+min+' and '+max+'.');
+  settings[key]=value;
+ });
+ return settings;
+}
+
+async function saveAutoMod(){
+ if(!currentGuildId)return;
+ const button=document.getElementById('saveAutoModButton');
+ const limitButton=document.querySelector('#automod .panel:nth-of-type(2) .action-button');
+ button.disabled=true;
+ button.textContent='Saving...';
+ if(limitButton){
+  limitButton.disabled=true;
+  limitButton.textContent='Saving...';
+ }
+ setAutoModStatus('Saving AutoMod settings...');
+ try{
+  const settings=getAutoModFormSettings();
+  await apiRequest('/api/guilds/'+currentGuildId+'/automod',{
+   method:'PUT',
+   body:JSON.stringify({settings})
+  });
+  autoModSettings=settings;
+  updateAutoModOverview(settings);
+  setAutoModStatus('✓ AutoMod settings saved successfully!','success');
+  loadOverview();
+ }catch(error){
+  setAutoModStatus('Error: '+error.message,'error');
+ }finally{
+  button.disabled=false;
+  button.textContent='Save Protection Settings';
+  if(limitButton){
+   limitButton.disabled=false;
+   limitButton.textContent='Save Protection Settings';
+  }
+ }
+}
+
+// ======================================
+// EXEMPTIONS
+// ======================================
+
+function renderExemptionRoles(roles,savedIds){
+ const area=document.getElementById('exemptionRoles');
+ area.innerHTML='';
+ if(!roles.length){
+  area.textContent='No selectable roles available.';
+  return;
+ }
+ const list=document.createElement('div');
+ list.className='role-list';
+ roles.forEach(role=>list.appendChild(createRoleOption(role,null,savedIds.includes(role.id))));
+ area.appendChild(list);
+}
+
+function renderExemptionChannels(channels,savedIds){
+ const area=document.getElementById('exemptionChannels');
+ area.innerHTML='';
+ if(!channels.length){
+  area.innerHTML='<p class="status-message">No available text, announcement, or forum channels found.</p>';
+  return;
+ }
+ const list=document.createElement('div');
+ list.className='channel-list';
+ channels.forEach(channel=>{
+  const label=document.createElement('label');
+  label.className='channel-option';
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';
+  checkbox.value=channel.id;
+  checkbox.checked=savedIds.includes(channel.id);
+  checkbox.dataset.exemptChannel=channel.id;
+  const name=document.createElement('span');
+  name.textContent='# '+channel.name;
+  label.append(checkbox,name);
+  list.appendChild(label);
+ });
+ area.appendChild(list);
+}
+
+async function saveExemptions(){
+ if(!currentGuildId)return;
+ const button=document.getElementById('saveExemptionsButton');
+ const status=document.getElementById('exemptionStatus');
+ button.disabled=true;
+ button.textContent='Saving...';
+ status.textContent='Saving exemptions...';
+ status.style.color='#aaaabd';
+ try{
+  const exemptRoles=Array.from(document.querySelectorAll('[data-exempt-role]:checked')).map(input=>input.value);
+  const exemptChannels=Array.from(document.querySelectorAll('[data-exempt-channel]:checked')).map(input=>input.value);
+  await apiRequest('/api/guilds/'+currentGuildId+'/automod/exemptions',{
+   method:'PUT',
+   body:JSON.stringify({exemptRoles,exemptChannels})
+  });
+  exemptionRoleIds=exemptRoles;
+  exemptionChannelIds=exemptChannels;
+  status.textContent='✓ Exemptions saved successfully!';
+  status.style.color='#65e6a6';
+ }catch(error){
+  status.textContent='Error: '+error.message;
+  status.style.color='#ff7777';
+ }finally{
+  button.disabled=false;
+  button.textContent='Save Exemptions';
+ }
+}
+
+// ======================================
+// WELCOME & LEAVE SETTINGS
+// ======================================
+
+function setWelcomeStatus(message,type='normal'){
+ const status=document.getElementById('welcomeStatus');
+ status.textContent=message;
+ status.style.color=type==='error'?'#ff7777':type==='success'?'#65e6a6':'#c4b5fd';
+}
+
+function setWelcomeToggle(id,enabled){
+ document.getElementById(id).classList.toggle('on',Boolean(enabled));
+}
+
+function renderWelcomeChannels(channels,settings){
+ welcomeChannels=Array.isArray(channels)?channels:[];
+ const welcomeSelect=document.getElementById('welcomeChannelId');
+ const leaveSelect=document.getElementById('leaveChannelId');
+ [welcomeSelect,leaveSelect].forEach(select=>{
+  select.innerHTML='';
+  const placeholder=document.createElement('option');
+  placeholder.value='';
+  placeholder.textContent='Select a channel';
+  select.appendChild(placeholder);
+  welcomeChannels.forEach(channel=>{
+   const option=document.createElement('option');
+   option.value=channel.id;
+   option.textContent='# '+channel.name;
+   select.appendChild(option);
+  });
+ });
+ welcomeSelect.value=settings.welcomeChannelId||'';
+ leaveSelect.value=settings.leaveChannelId||'';
+}
+
+function updateWelcomePreview(){
+ const welcomeText=document.getElementById('welcomeMessage').value;
+ const leaveText=document.getElementById('leaveMessage').value;
+ const replacements={
+  '{user}':'@ExampleUser',
+  '{username}':'ExampleUser',
+  '{server}':'My Discord Server',
+  '{memberCount}':'100'
+ };
+ function preview(text){
+  let result=text;
+  Object.entries(replacements).forEach(([key,value])=>{
+   result=result.split(key).join(value);
+  });
+  return result||'Your message preview will appear here.';
+ }
+ document.getElementById('welcomePreview').textContent=preview(welcomeText);
+ document.getElementById('leavePreview').textContent=preview(leaveText);
+}
+
+async function loadWelcomeSettings(){
+ if(!currentGuildId)return;
+ const version=++welcomeRequestVersion;
+ const guildId=currentGuildId;
+ setWelcomeStatus('Loading Welcome & Leave settings...');
+ try{
+  const data=await apiRequest('/api/guilds/'+encodeURIComponent(guildId)+'/welcome');
+  if(version!==welcomeRequestVersion||guildId!==currentGuildId)return;
+  const settings=data.settings||{};
+  setWelcomeToggle('welcomeEnabled',settings.welcomeEnabled);
+  setWelcomeToggle('leaveEnabled',settings.leaveEnabled);
+  document.getElementById('welcomeMessage').value=settings.welcomeMessage||'Welcome {user} to **{server}**!';
+  document.getElementById('leaveMessage').value=settings.leaveMessage||'Goodbye {user}! We hope to see you again.';
+  renderWelcomeChannels(data.channels||[],settings);
+  updateWelcomePreview();
+  setWelcomeStatus('✓ Welcome & Leave settings loaded.','success');
+ }catch(error){
+  if(version!==welcomeRequestVersion)return;
+  setWelcomeStatus('Could not load settings: '+error.message,'error');
+}
+
+}
+
+async function saveWelcomeSettings(){
+ if(!currentGuildId){
+  setWelcomeStatus('Select a server first.','error');
+  return;
+ }
+
+ const button=document.getElementById('saveWelcomeButton');
+ const welcomeEnabled=document.getElementById('welcomeEnabled').classList.contains('on');
+ const leaveEnabled=document.getElementById('leaveEnabled').classList.contains('on');
+
+ const settings={
+  welcomeEnabled,
+  welcomeChannelId:document.getElementById('welcomeChannelId').value,
+  welcomeMessage:document.getElementById('welcomeMessage').value,
+  leaveEnabled,
+  leaveChannelId:document.getElementById('leaveChannelId').value,
+  leaveMessage:document.getElementById('leaveMessage').value
+ };
+
+ if(welcomeEnabled&&!settings.welcomeChannelId){
+  setWelcomeStatus('Please select a welcome channel.','error');
+  return;
+ }
+
+ if(leaveEnabled&&!settings.leaveChannelId){
+  setWelcomeStatus('Please select a leave channel.','error');
+  return;
+ }
+
+ if(settings.welcomeMessage.length>2000||settings.leaveMessage.length>2000){
+  setWelcomeStatus('Messages cannot exceed 2000 characters.','error');
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent='Saving...';
+ setWelcomeStatus('Saving Welcome & Leave settings...');
+
+ try{
+  await apiRequest('/api/guilds/'+encodeURIComponent(currentGuildId)+'/welcome',{
+   method:'PUT',
+   body:JSON.stringify({settings})
+  });
+
+  setWelcomeStatus('✓ Welcome & Leave settings saved successfully!','success');
+
+ }catch(error){
+  setWelcomeStatus('Error: '+error.message,'error');
+
+ }finally{
+  button.disabled=false;
+  button.textContent='Save Welcome & Leave Settings';
+ }
+}
+
+document.getElementById('welcomeMessage').addEventListener('input',updateWelcomePreview);
+document.getElementById('leaveMessage').addEventListener('input',updateWelcomePreview);
+document.getElementById('welcomeChannelId').addEventListener('change',()=>{
+ setWelcomeStatus('Unsaved changes. Press Save Welcome & Leave Settings.');
+});
+document.getElementById('leaveChannelId').addEventListener('change',()=>{
+ setWelcomeStatus('Unsaved changes. Press Save Welcome & Leave Settings.');
+});
+
+// ======================================
+// SAVE COMMAND PERMISSIONS
+// ======================================
+
+async function savePermissions(){
+ if(!currentGuildId)return;
+ const guildId=currentGuildId;
+ const button=document.getElementById('savePermissionsButton');
+ const status=document.getElementById('permissionStatus');
+ button.disabled=true;
+ button.textContent='Saving...';
+ status.textContent='Saving your permissions...';
+ status.style.color='#aaaabd';
+ try{
+  const permissions={};
+  commands.forEach(command=>{
+   const checkboxes=document.querySelectorAll('input[data-command="'+command[0]+'"]:checked');
+   permissions[command[0]]=Array.from(checkboxes).map(checkbox=>checkbox.value);
+  });
+  await apiRequest('/api/guilds/'+guildId+'/permissions',{
+   method:'PUT',
+   body:JSON.stringify({permissions})
+  });
+  if(guildId!==currentGuildId)return;
+  permissionChanges=false;
+  status.textContent='✓ Permissions saved successfully!';
+  status.style.color='#65e6a6';
+ }catch(error){
+  status.textContent='Error: '+error.message;
+  status.style.color='#ff7777';
+ }finally{
+  button.disabled=false;
+  button.textContent='Save Permissions';
+ }
+}
+
+// ======================================
+// MODERATION LOGS
+// ======================================
+
+function createLogCell(text,className){
+ const cell=document.createElement('td');
+ if(className)cell.className=className;
+ cell.textContent=text;
+ return cell;
+}
+
+function renderModLogs(logs){
+ const container=document.getElementById('logsContent');
+ container.innerHTML='';
+ if(!Array.isArray(logs)||logs.length===0){
+  const empty=document.createElement('div');
+  empty.className='logs-empty';
+  empty.textContent='No moderation cases found for this search.';
+  container.appendChild(empty);
+  return;
+ }
+ const wrap=document.createElement('div');
+ wrap.className='logs-table-wrap';
+ const table=document.createElement('table');
+ table.className='logs-table';
+ const thead=document.createElement('thead');
+ const header=document.createElement('tr');
+ ['Case','Action','Member','Moderator','Reason','Date'].forEach(label=>{
+  const th=document.createElement('th');
+  th.textContent=label;
+  header.appendChild(th);
+ });
+ thead.appendChild(header);
+ table.appendChild(thead);
+ const tbody=document.createElement('tbody');
+ logs.forEach(log=>{
+  const row=document.createElement('tr');
+  const caseId=getLogValue(log,'id','case_id','caseId');
+  const action=getLogValue(log,'action')||'Unknown';
+  const targetTag=getLogValue(log,'target_tag','targetTag')||'Unknown member';
+  const targetId=getLogValue(log,'target_id','targetId');
+  const moderatorTag=getLogValue(log,'moderator_tag','moderatorTag')||'Unknown moderator';
+  const moderatorId=getLogValue(log,'moderator_id','moderatorId');
+  const reason=getLogValue(log,'reason')||'No reason provided';
+  const date=getLogValue(log,'created_at','createdAt','timestamp');
+  const caseCell=createLogCell('#'+caseId,'case-number');
+  const actionCell=document.createElement('td');
+  const actionBadge=document.createElement('span');
+  actionBadge.className='log-action';
+  actionBadge.textContent=String(action).toUpperCase();
+  actionCell.appendChild(actionBadge);
+  const memberCell=document.createElement('td');
+  memberCell.className='log-member';
+  const memberName=document.createElement('strong');
+  memberName.textContent=targetTag;
+  const memberId=document.createElement('small');
+  memberId.textContent=targetId;
+  memberCell.append(memberName,memberId);
+  const moderatorCell=document.createElement('td');
+  moderatorCell.className='log-moderator';
+  const moderatorName=document.createElement('strong');
+  moderatorName.textContent=moderatorTag;
+  const moderatorIdElement=document.createElement('small');
+  moderatorIdElement.textContent=moderatorId;
+  moderatorCell.append(moderatorName,moderatorIdElement);
+  const reasonCell=createLogCell(reason,'log-reason');
+  reasonCell.title=reason;
+  const dateCell=createLogCell(formatLogDate(date));
+  row.append(caseCell,actionCell,memberCell,moderatorCell,reasonCell,dateCell);
+  row.addEventListener('click',()=>openCaseDetails(caseId));
+  tbody.appendChild(row);
+ });
+ table.appendChild(tbody);
+ wrap.appendChild(table);
+ container.appendChild(wrap);
+}
+
+async function loadModLogs(){
+ if(!currentGuildId){
+  document.getElementById('logsContent').textContent='Select a server first.';
+  return;
+ }
+ const requestVersion=++logsRequestVersion;
+ const search=document.getElementById('logSearch').value.trim();
+ const action=document.getElementById('logActionFilter').value;
+ const params=new URLSearchParams({search,action,limit:String(logsLimit),offset:String(logsPage*logsLimit)});
+ const container=document.getElementById('logsContent');
+ const status=document.getElementById('logsStatus');
+ container.innerHTML='<div class="logs-loading">Loading moderation cases...</div>';
+ status.textContent='';
+ document.getElementById('logsPrevious').disabled=true;
+ document.getElementById('logsNext').disabled=true;
+ try{
+  const data=await apiRequest('/api/guilds/'+encodeURIComponent(currentGuildId)+'/modlogs?'+params.toString());
+  if(requestVersion!==logsRequestVersion)return;
+  const logs=Array.isArray(data.logs)?data.logs:[];
+  logsTotal=Number(data.total)||0;
+  renderModLogs(logs);
+  const first=logsTotal===0?0:(logsPage*logsLimit)+1;
+  const last=Math.min((logsPage+1)*logsLimit,logsTotal);
+  document.getElementById('logsTotal').textContent=logsTotal+' total case'+(logsTotal===1?'':'s');
+  document.getElementById('logsPageInfo').textContent=logsTotal?'Showing '+first+'–'+last:'';
+  document.getElementById('logsPaginationText').textContent=logsTotal?'Page '+(logsPage+1)+' of '+Math.max(1,Math.ceil(logsTotal/logsLimit)):'';
+  document.getElementById('logsPrevious').disabled=logsPage===0;
+  document.getElementById('logsNext').disabled=!data.hasMore&&last>=logsTotal;
+ }catch(error){
+  if(requestVersion!==logsRequestVersion)return;
+  container.innerHTML='';
+  const message=document.createElement('div');
+  message.className='logs-empty';
+  message.textContent='Could not load moderation cases: '+error.message;
+  container.appendChild(message);
+  document.getElementById('logsTotal').textContent='Unable to load cases';
+  document.getElementById('logsPageInfo').textContent='';
+  document.getElementById('logsPaginationText').textContent='';
+  status.textContent='Check your connection and try refreshing.';
+  status.style.color='#ff7777';
+ }
+}
+
+function searchModLogs(){logsPage=0;loadModLogs();}
+function refreshModLogs(){loadModLogs();}
+function changeLogsPage(direction){
+ const newPage=logsPage+direction;
+ if(newPage<0)return;
+ if(direction>0&&((logsPage+1)*logsLimit)>=logsTotal)return;
+ logsPage=newPage;
+ loadModLogs();
+}
+
+document.getElementById('logSearch').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){
+  clearTimeout(logsSearchTimer);
+  searchModLogs();
+ }
+});
+document.getElementById('logSearch').addEventListener('input',()=>{
+ clearTimeout(logsSearchTimer);
+ logsSearchTimer=setTimeout(()=>{
+  logsPage=0;
+  loadModLogs();
+ },500);
+});
+document.getElementById('logActionFilter').addEventListener('change',()=>{
+ logsPage=0;
+ loadModLogs();
+});
+
+// ======================================
+// CASE DETAILS AND REASON HISTORY
+// ======================================
+
+function addCaseDetail(container,label,value){
+ const item=document.createElement('div');
+ item.className='case-detail-item';
+ const small=document.createElement('small');
+ small.textContent=label;
+ const strong=document.createElement('strong');
+ strong.textContent=value||'Not available';
+ item.append(small,strong);
+ container.appendChild(item);
+}
+
+async function openCaseDetails(caseId){
+ if(!currentGuildId||!caseId)return;
+ const modal=document.getElementById('caseModal');
+ const body=document.getElementById('caseModalBody');
+ document.getElementById('caseModalTitle').textContent='Case #'+caseId;
+ body.innerHTML='<p class="logs-loading">Loading case details...</p>';
+ modal.classList.add('open');
+ document.body.style.overflow='hidden';
+ try{
+  const data=await apiRequest('/api/guilds/'+encodeURIComponent(currentGuildId)+'/modlogs/'+encodeURIComponent(caseId));
+  const caseData=data.case;
+  if(!caseData)throw new Error('Case details were not found.');
+  body.innerHTML='';
+  const grid=document.createElement('div');
+  grid.className='case-detail-grid';
+  const action=getLogValue(caseData,'action')||'Unknown';
+  const targetTag=getLogValue(caseData,'target_tag','targetTag')||'Unknown';
+  const targetId=getLogValue(caseData,'target_id','targetId');
+  const moderatorTag=getLogValue(caseData,'moderator_tag','moderatorTag')||'Unknown';
+  const moderatorId=getLogValue(caseData,'moderator_id','moderatorId');
+  const duration=getLogValue(caseData,'duration');
+  const date=getLogValue(caseData,'created_at','createdAt','timestamp');
+  addCaseDetail(grid,'Case ID','#'+caseId);
+  addCaseDetail(grid,'Action',String(action).toUpperCase());
+  addCaseDetail(grid,'Member',targetTag);
+  addCaseDetail(grid,'Member ID',targetId);
+  addCaseDetail(grid,'Moderator',moderatorTag);
+  addCaseDetail(grid,'Moderator ID',moderatorId);
+  addCaseDetail(grid,'Duration',duration||'Not applicable');
+  addCaseDetail(grid,'Date',formatLogDate(date));
+  body.appendChild(grid);
+  const reasonBox=document.createElement('div');
+  reasonBox.className='case-detail-reason';
+  const reasonLabel=document.createElement('small');
+  reasonLabel.textContent='Current reason';
+  const reasonText=document.createElement('p');
+  reasonText.textContent=getLogValue(caseData,'reason')||'No reason provided';
+  reasonBox.append(reasonLabel,reasonText);
+  body.appendChild(reasonBox);
+  const historySection=document.createElement('div');
+  historySection.className='reason-history';
+  const historyTitle=document.createElement('h3');
+  historyTitle.textContent='Reason History';
+  historySection.appendChild(historyTitle);
+  const history=Array.isArray(data.reasonHistory)?data.reasonHistory:[];
+  if(!history.length){
+   const noHistory=document.createElement('p');
+   noHistory.className='modal-status';
+   noHistory.textContent='No previous reason changes recorded.';
+   historySection.appendChild(noHistory);
+  }else{
+   history.forEach(item=>{
+    const entry=document.createElement('div');
+    entry.className='history-item';
+    const oldReason=getLogValue(item,'old_reason','oldReason','previous_reason');
+    const newReason=getLogValue(item,'new_reason','newReason','reason');
+    const changedBy=getLogValue(item,'moderator_tag','moderatorTag','changed_by','changedBy');
+    const changedAt=getLogValue(item,'created_at','createdAt','timestamp');
+    const heading=document.createElement('strong');
+    heading.textContent='Reason updated';
+    const description=document.createElement('p');
+    description.textContent='Previous: '+(oldReason||'Not recorded')+'\nNew: '+(newReason||'Not recorded');
+    description.style.whiteSpace='pre-line';
+    const meta=document.createElement('small');
+    meta.textContent=(changedBy?'By '+changedBy+' • ':'')+formatLogDate(changedAt);
+    entry.append(heading,description,meta);
+    historySection.appendChild(entry);
+   });
+  }
+  body.appendChild(historySection);
+ }catch(error){
+  body.innerHTML='';
+  const message=document.createElement('p');
+  message.className='logs-empty';
+  message.textContent='Could not load this case: '+error.message;
+  body.appendChild(message);
+ }
+}
+
+function closeCaseModal(){
+ document.getElementById('caseModal').classList.remove('open');
+ document.body.style.overflow='';
+}
+function handleModalBackdrop(event){
+ if(event.target.id==='caseModal')closeCaseModal();
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')closeCaseModal();
+});
+
+// ======================================
+// LOGOUT
+// ======================================
+
+async function logout(){
+ try{
+  await fetch('/auth/logout');
+  localStorage.removeItem('kahoSelectedServer');
+  window.location.reload();
+ }catch(error){
+  alert('Logout failed.');
+ }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
