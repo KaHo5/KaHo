@@ -482,6 +482,11 @@ app.get('/auth/discord/callback', async (req, res) => {
             );
         }
 
+        console.log(
+            '[KaHo] Discord OAuth granted scopes:',
+            tokenData.scope || 'Not provided'
+        );
+
         const userResponse = await fetch(
             `${DISCORD_API}/users/@me`,
             {
@@ -508,6 +513,9 @@ app.get('/auth/discord/callback', async (req, res) => {
 
         req.session.accessToken = tokenData.access_token;
 
+        // Clear old cached server data after login.
+        userGuildCache.delete(user.id);
+
         res.redirect('/');
 
     } catch (error) {
@@ -529,18 +537,41 @@ app.get('/api/me', (req, res) => {
 });
 
 // ======================================
-// SERVER LIST
+// SERVER LIST - DIAGNOSTIC VERSION
 // ======================================
 
 app.get('/api/guilds', async (req, res) => {
     try {
         if (!req.session.user || !req.session.accessToken) {
+            console.log('[KaHo] No active Discord login.');
+
             return res.status(401).json({
                 error: 'Please log in with Discord.'
             });
         }
 
+        console.log(
+            '[KaHo] Loading servers for:',
+            req.session.user.username
+        );
+
         const userGuilds = await getUserGuilds(req);
+
+        console.log(
+            '[KaHo] Discord returned:',
+            userGuilds.length,
+            'servers'
+        );
+
+        console.log(
+            '[KaHo] User servers:',
+            userGuilds.map(guild => ({
+                name: guild.name,
+                id: guild.id,
+                owner: guild.owner,
+                permissions: guild.permissions
+            }))
+        );
 
         const manageableGuilds = userGuilds.filter(guild => {
             if (guild.owner === true) return true;
@@ -553,16 +584,33 @@ app.get('/api/guilds', async (req, res) => {
             );
         });
 
+        console.log(
+            '[KaHo] Manageable servers:',
+            manageableGuilds.length
+        );
+
         const results = await Promise.all(
             manageableGuilds.map(async guild => {
                 try {
                     const botGuild = await getBotGuild(guild.id);
 
-                    if (!botGuild) return null;
+                    if (!botGuild) {
+                        console.log(
+                            '[KaHo] Bot not found in:',
+                            guild.name
+                        );
+
+                        return null;
+                    }
 
                     const isOwner =
                         guild.owner === true ||
                         botGuild.owner_id === req.session.user.id;
+
+                    console.log(
+                        '[KaHo] Bot detected in:',
+                        guild.name
+                    );
 
                     return {
                         id: guild.id,
@@ -576,7 +624,7 @@ app.get('/api/guilds', async (req, res) => {
 
                 } catch (error) {
                     console.error(
-                        `Could not check server ${guild.id}:`,
+                        `[KaHo] Bot check failed for ${guild.name}:`,
                         error.message
                     );
 
@@ -585,10 +633,20 @@ app.get('/api/guilds', async (req, res) => {
             })
         );
 
-        res.json(results.filter(Boolean));
+        const availableServers = results.filter(Boolean);
+
+        console.log(
+            '[KaHo] Available servers:',
+            availableServers.length
+        );
+
+        res.json(availableServers);
 
     } catch (error) {
-        console.error('Server loading error:', error.message);
+        console.error(
+            '[KaHo] Server loading failed:',
+            error.message
+        );
 
         res.status(500).json({
             error: error.message

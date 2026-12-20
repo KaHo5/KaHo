@@ -1,0 +1,6 @@
+node_modules/
+kaho.sqlite
+kaho.sqlite-shm
+kaho.sqlite-wal
+.env
+.DS_Store
