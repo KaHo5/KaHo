@@ -11,8 +11,7 @@ const CLIENT_SECRET = process.env.DISCORD_CLIENT_SECRET;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 const BOT_TOKEN = process.env.DISCORD_TOKEN;
 
-const REDIRECT_URI =
-    'https://scaling-spoon-7795g5g4j446f79q-3000.app.github.dev/auth/discord/callback';
+const REDIRECT_URI = process.env.DISCORD_REDIRECT_URI;
 
 const DISCORD_API = 'https://discord.com/api/v10';
 

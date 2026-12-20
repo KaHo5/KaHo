@@ -4,7 +4,7 @@
   "description": "KaHo - MysticFruits Gaming Discord Bot",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node start.js"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
